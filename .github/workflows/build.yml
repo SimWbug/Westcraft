@@ -1,0 +1,34 @@
+name: Build FarWest
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # Le projet est envoyé en 2 zips (limite de 25 Mo par fichier sur le site GitHub)
+      - name: Décompresser le projet
+        run: |
+          unzip -o -q projet.zip -d .
+          cp farwest-voix.zip src/main/resources/farwest-voix.zip
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "25"
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: current
+
+      - name: Compiler le plugin
+        run: gradle build --no-daemon
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: FarWest-plugin
+          path: build/libs/FarWest-*.jar
